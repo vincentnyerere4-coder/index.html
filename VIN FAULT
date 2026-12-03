@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VINCENT VAULT</title>
+<style>
+body{background:#000;color:#fff;font-family:Arial;text-align:center;padding:20px}
+.box{background:#1a1a1a;padding:20px;border-radius:20px;margin-top:40px}
+input{font-size:24px;padding:12px;width:80%;text-align:center;border-radius:12px;border:none}
+button{background:#00ff88;color:#000;font-size:18px;padding:12px 25px;border:none;border-radius:12px;margin-top:15px;font-weight:bold}
+.folder{background:#222;padding:18px;border-radius:15px;margin:10px;font-size:18px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div id="lock" class="box">
+<h2>🔒 VINCENT VAULT</h2>
+<p>Ingiza PIN yako</p>
+<input type="password" id="pin" placeholder="****" inputmode="numeric">
+<br><button onclick="unlock()">FUNGUA</button>
+<p style="font-size:12px;color:#888">Jaribu: 1234 = Kweli, 9999 = Uongo</p>
+</div>
+
+<div id="home" class="hidden">
+<h2>Karibu Boss 👊</h2>
+<div class="folder">📷 Picha (0)</div>
+<div class="folder">🎬 Video (0)</div>
+<div class="folder">📄 Document (0)</div>
+<div class="folder" style="background:#00ff88;color:#000;font-weight:bold" onclick="document.getElementById('file').click()">+ WEKA KITU CHIPYA</div>
+<input type="file" id="file" class="hidden" onchange="alert('Imehifadhiwa kwenye Vault!')">
+<br><br><button onclick="location.reload()" style="background:#ff3333;color:#fff">🔒 FUNGA</button>
+</div>
+
+<script>
+function unlock(){
+let p = document.getElementById('pin').value;
+if(p=='1234'){ alert('Karibu, Vault ya kweli imefunguka'); show(); }
+else if(p=='9999'){ alert('Fake Mode: Hii ni Vault ya uongo'); show(); }
+else{ alert('PIN sio sahihi!'); }
+}
+function show(){
+document.getElementById('lock').classList.add('hidden');
+document.getElementById('home').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
