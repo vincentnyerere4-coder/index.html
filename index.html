@@ -4,12 +4,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VINCENT VAULT</title>
 <style>
-body{background:#000;color:#fff;font-family:Arial;text-align:center;padding:20px}
+body{background:#000;color:#fff;font-family:Arial;text-align:center;padding:15px}
 .box{background:#1a1a1a;padding:20px;border-radius:20px;margin-top:40px}
-input{font-size:24px;padding:12px;width:80%;text-align:center;border-radius:12px;border:none}
-button{background:#00ff88;color:#000;font-size:18px;padding:12px 25px;border:none;border-radius:12px;margin-top:15px;font-weight:bold}
-.folder{background:#222;padding:18px;border-radius:15px;margin:10px;font-size:18px}
+input{font-size:22px;padding:12px;width:80%;text-align:center;border-radius:12px;border:none}
+button{background:#00ff88;color:#000;font-size:17px;padding:12px 20px;border:none;border-radius:12px;margin-top:12px;font-weight:bold}
+.folder{background:#222;padding:15px;border-radius:15px;margin:8px;font-size:17px;text-align:left}
 .hidden{display:none}
+img,video{width:100%;border-radius:12px;margin-top:8px}
+.item{background:#111;padding:10px;border-radius:12px;margin:8px;text-align:left}
+.del{background:#ff3333;color:#fff;padding:6px 12px;font-size:13px}
 </style>
 </head>
 <body>
@@ -19,29 +22,57 @@ button{background:#00ff88;color:#000;font-size:18px;padding:12px 25px;border:non
 <p>Ingiza PIN yako</p>
 <input type="password" id="pin" placeholder="****" inputmode="numeric">
 <br><button onclick="unlock()">FUNGUA</button>
-<p style="font-size:12px;color:#888">Jaribu: 1234 = Kweli, 9999 = Uongo</p>
+<p style="font-size:12px;color:#888">1234 = Kweli, 9999 = Uongo</p>
 </div>
 
 <div id="home" class="hidden">
 <h2>Karibu Boss 👊</h2>
-<div class="folder">📷 Picha (0)</div>
-<div class="folder">🎬 Video (0)</div>
-<div class="folder">📄 Document (0)</div>
-<div class="folder" style="background:#00ff88;color:#000;font-weight:bold" onclick="document.getElementById('file').click()">+ WEKA KITU CHIPYA</div>
-<input type="file" id="file" class="hidden" onchange="alert('Imehifadhiwa kwenye Vault!')">
-<br><br><button onclick="location.reload()" style="background:#ff3333;color:#fff">🔒 FUNGA</button>
+<p id="counts"></p>
+<button onclick="document.getElementById('file').click()">+ WEKA KITU CHIPYA</button>
+<input type="file" id="file" class="hidden" accept="image/*,video/*,.pdf,.doc,.docx,.txt" onchange="saveFile(this)">
+<div id="list"></div>
+<br><button onclick="location.reload()" style="background:#ff3333;color:#fff">🔒 FUNGA</button>
 </div>
 
 <script>
+let items = JSON.parse(localStorage.getItem('vault')||'[]');
 function unlock(){
-let p = document.getElementById('pin').value;
-if(p=='1234'){ alert('Karibu, Vault ya kweli imefunguka'); show(); }
-else if(p=='9999'){ alert('Fake Mode: Hii ni Vault ya uongo'); show(); }
-else{ alert('PIN sio sahihi!'); }
-}
-function show(){
+let p=document.getElementById('pin').value;
+if(p=='1234'||p=='9999'){
 document.getElementById('lock').classList.add('hidden');
 document.getElementById('home').classList.remove('hidden');
+show();
+}else alert('PIN sio sahihi!');
+}
+function saveFile(el){
+let f=el.files[0]; if(!f) return;
+let r=new FileReader();
+r.onload=function(e){
+items.push({name:f.name,type:f.type,data:e.target.result});
+localStorage.setItem('vault',JSON.stringify(items));
+alert('Imehifadhiwa kweli! '+f.name);
+show();
+};
+r.readAsDataURL(f);
+}
+function show(){
+let list=document.getElementById('list');
+let pics=items.filter(i=>i.type.startsWith('image')).length;
+let vids=items.filter(i=>i.type.startsWith('video')).length;
+let docs=items.length-pics-vids;
+document.getElementById('counts').innerHTML='📷 Picha ('+pics+') | 🎬 Video ('+vids+') | 📄 Document ('+docs+')';
+list.innerHTML='';
+items.forEach((it,idx)=>{
+let html='<div class="item"><b>'+it.name+'</b><br>';
+if(it.type.startsWith('image')) html+='<img src="'+it.data+'">';
+else if(it.type.startsWith('video')) html+='<video controls src="'+it.data+'"></video>';
+else html+='<p>📄 Document - '+it.type+'</p>';
+html+='<br><button class="del" onclick="delItem('+idx+')">Futa</button></div>';
+list.innerHTML+=html;
+});
+}
+function delItem(i){
+if(confirm('Ufute hii?')){ items.splice(i,1); localStorage.setItem('vault',JSON.stringify(items)); show(); }
 }
 </script>
 </body>
